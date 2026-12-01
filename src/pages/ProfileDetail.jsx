@@ -56,7 +56,7 @@ export default function ProfileDetail() {
         <button
           onClick={() => navigate(-1)}
           aria-label="Back"
-          className="w-11 h-11 rounded-full bg-secondary flex items-center justify-center active:scale-95 transition-transform"
+          className="w-11 h-11 rounded-full glass-panel flex items-center justify-center active:scale-95 transition-transform"
         >
           <ArrowLeft className="w-4 h-4 text-foreground" />
         </button>
@@ -94,8 +94,8 @@ export default function ProfileDetail() {
           </>
         ) : (
           <div className="flex-1 flex flex-col items-center justify-center text-center px-6">
-            <div className="w-16 h-16 rounded-full bg-secondary flex items-center justify-center mb-4">
-              <Users className="w-7 h-7 text-muted-foreground" />
+            <div className="w-16 h-16 rounded-full glass-panel flex items-center justify-center mb-4">
+              <Users className="w-7 h-7 text-gold" />
             </div>
             <p className="text-base font-heading font-bold text-foreground">That's everyone in this vibe</p>
             <p className="text-sm text-muted-foreground font-body mt-1 mb-5 max-w-[240px]">
@@ -103,7 +103,8 @@ export default function ProfileDetail() {
             </p>
             <button
               onClick={() => navigate("/explore")}
-              className="px-5 py-2.5 rounded-full bg-gradient-to-r from-yellow-400 to-gold text-black font-heading font-bold text-sm shadow-lg active:scale-95 transition-transform"
+              className="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-[#F3E5AB] to-[#D4A54A] text-[#171717] font-heading font-bold text-sm active:scale-95 transition-transform"
+              style={{ boxShadow: "0 8px 24px -8px rgba(212,165,74,0.5)" }}
             >
               Back to Explore
             </button>
