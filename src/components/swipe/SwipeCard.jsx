@@ -95,9 +95,10 @@ const SwipeCard = forwardRef(function SwipeCard({ profile, onSwipe, isTop, onInf
           {/* Report */}
           <button
             onClick={(e) => { e.stopPropagation(); setShowReport(true); }}
-            className="absolute top-4 right-4 z-20 w-8 h-8 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center hover:bg-coral/60 transition-colors"
+            aria-label="Report profile"
+            className="absolute top-4 right-4 z-20 w-11 h-11 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center hover:bg-coral/60 transition-colors"
           >
-            <Flag className="w-3.5 h-3.5 text-white" />
+            <Flag className="w-4 h-4 text-white" />
           </button>
 
           {/* Swipe labels */}

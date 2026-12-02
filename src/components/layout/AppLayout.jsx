@@ -1,6 +1,6 @@
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import BottomNav from "./BottomNav";
-import { useState, useEffect } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import { AnimatePresence } from "framer-motion";
 import { useScrollHideNav } from "@/hooks/useScrollHideNav";
 import { base44 } from "@/api/base44Client";
@@ -10,8 +10,8 @@ import Home from "@/pages/Home";
 import Explore from "@/pages/Explore";
 import Discover from "@/pages/Discover";
 import Matches from "@/pages/Matches";
-import Chat from "@/pages/Chat";
-import Likes from "@/pages/Likes";
+const Chat = lazy(() => import("@/pages/Chat"));
+const Likes = lazy(() => import("@/pages/Likes"));
 import Profile from "@/pages/Profile";
 
 // Tabs that get keep-alive (visibility toggle instead of unmount)
@@ -120,7 +120,9 @@ export default function AppLayout() {
               style={{ display: isActive ? "block" : "none" }}
               aria-hidden={!isActive}
             >
-              <Component unreadMatches={unreadMatches} />
+              <Suspense fallback={null}>
+                <Component unreadMatches={unreadMatches} />
+              </Suspense>
             </div>
           );
         })}

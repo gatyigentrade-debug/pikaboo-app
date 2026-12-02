@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2, Camera, X } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from "@/components/ui/dialog";
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import { base44 } from "@/api/base44Client";
 import { toast } from "sonner";
 import PikaButton from "@/components/pika/PikaButton";
@@ -10,7 +11,7 @@ import { ageFromDob, MIN_AGE } from "@/utils/profile";
 
 const inputCls =
   "w-full h-12 rounded-xl border border-white/10 bg-white/5 px-4 text-[15px] text-foreground placeholder:text-muted-foreground/70 backdrop-blur-sm transition-colors focus:border-gold/60 focus:bg-white/[0.07] focus:outline-none";
-const labelCls = "text-[11px] font-heading font-bold text-muted-foreground uppercase tracking-[0.14em] mb-1.5 block";
+const labelCls = "text-xs font-heading font-bold text-muted-foreground uppercase tracking-[0.14em] mb-1.5 block";
 
 const maxDateOfBirth = () => {
   const d = new Date();
@@ -142,12 +143,12 @@ export default function EditProfileDialog({ isOpen, profile, onClose, onSaved })
                   <button
                     onClick={() => removePhoto(i)}
                     aria-label="Remove photo"
-                    className="absolute top-1 right-1 w-7 h-7 rounded-full bg-black/70 flex items-center justify-center"
+                    className="absolute top-1 right-1 w-11 h-11 rounded-full bg-black/70 flex items-center justify-center"
                   >
                     <X className="w-3.5 h-3.5 text-white" />
                   </button>
                   {i === 0 && (
-                    <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded-full bg-gold text-black text-[10px] font-heading font-bold">
+                    <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded-full bg-gold text-black text-xs font-heading font-bold">
                       Avatar
                     </span>
                   )}
@@ -176,7 +177,7 @@ export default function EditProfileDialog({ isOpen, profile, onClose, onSaved })
                 </label>
               )}
             </div>
-            <p className="text-[10px] text-muted-foreground/70 font-body mt-1.5">Your photos are stored privately and only visible to other members.</p>
+            <p className="text-xs text-muted-foreground/70 font-body mt-1.5">Your photos are stored privately and only visible to other members.</p>
           </div>
 
           <div>
@@ -199,30 +200,30 @@ export default function EditProfileDialog({ isOpen, profile, onClose, onSaved })
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className={labelCls}>Gender</label>
-              <select
-                value={form.gender}
-                onChange={(e) => setForm({ ...form, gender: e.target.value })}
-                className={inputCls}
-              >
-                <option value="">Select</option>
-                <option value="female">Female</option>
-                <option value="male">Male</option>
-                <option value="non-binary">Non-binary</option>
-              </select>
+              <Select value={form.gender} onValueChange={(val) => setForm({ ...form, gender: val })}>
+                <SelectTrigger className={inputCls}>
+                  <SelectValue placeholder="Select" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="female">Female</SelectItem>
+                  <SelectItem value="male">Male</SelectItem>
+                  <SelectItem value="non-binary">Non-binary</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
             <div>
               <label className={labelCls}>Looking for</label>
-              <select
-                value={form.looking_for}
-                onChange={(e) => setForm({ ...form, looking_for: e.target.value })}
-                className={inputCls}
-              >
-                <option value="">Select</option>
-                <option value="relationship">A relationship</option>
-                <option value="friendship">Friendship</option>
-                <option value="casual">Something casual</option>
-                <option value="not_sure">Seeing what's out there</option>
-              </select>
+              <Select value={form.looking_for} onValueChange={(val) => setForm({ ...form, looking_for: val })}>
+                <SelectTrigger className={inputCls}>
+                  <SelectValue placeholder="Select" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="relationship">A relationship</SelectItem>
+                  <SelectItem value="friendship">Friendship</SelectItem>
+                  <SelectItem value="casual">Something casual</SelectItem>
+                  <SelectItem value="not_sure">Seeing what's out there</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </div>
           <div>

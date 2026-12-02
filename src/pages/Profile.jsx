@@ -42,7 +42,7 @@ const LIFESTYLE_FIELDS = [
 function SectionTitle({ children, action }) {
   return (
     <div className="flex items-center justify-between mb-3">
-      <h3 className="text-[11px] font-heading font-bold text-muted-foreground uppercase tracking-[0.14em]">
+      <h3 className="text-xs font-heading font-bold text-muted-foreground uppercase tracking-[0.14em]">
         {children}
       </h3>
       {action}
@@ -108,6 +108,9 @@ export default function Profile() {
         base44.entities.BraaiMeetup.deleteMany({ created_by_id: myId }),
         base44.entities.Message.deleteMany({ sender_id: myId }),
       ]);
+      // Delete the authenticated user account server-side (user cannot
+      // delete themselves via the client SDK, so a service-role function does it)
+      await base44.functions.invoke("deleteAccount", {});
       toast.success("Account deleted", { description: "Your PikaBoo profile and data have been removed." });
       closeSheet("delete_confirm");
       await base44.auth.logout("/login");
@@ -170,10 +173,10 @@ export default function Profile() {
       <div className="px-4 mt-3">
         <PikaCard className="p-3">
           <div className="flex items-center justify-between mb-2.5 px-1">
-            <h3 className="text-[11px] font-heading font-bold text-muted-foreground uppercase tracking-[0.14em]">
+            <h3 className="text-xs font-heading font-bold text-muted-foreground uppercase tracking-[0.14em]">
               Photos ({photos.length}/6)
             </h3>
-            <button onClick={() => openSheet("edit")} className="text-[11px] font-heading font-bold text-gold">Manage</button>
+            <button onClick={() => openSheet("edit")} className="text-xs font-heading font-bold text-gold">Manage</button>
           </div>
           {photos.length > 0 ? (
             <>
@@ -270,7 +273,7 @@ export default function Profile() {
                     <Icon className="w-4 h-4 text-gold" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-[11px] text-muted-foreground font-body uppercase tracking-wide">{label}</p>
+                    <p className="text-xs text-muted-foreground font-body uppercase tracking-wide">{label}</p>
                     <p className="text-sm font-body text-foreground/90 truncate">{profile[key]}</p>
                   </div>
                 </div>

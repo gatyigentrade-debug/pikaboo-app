@@ -75,7 +75,7 @@ export default function GoldUpgradeModal({ onUpgrade }) {
               <div className="absolute top-8 right-12 w-1.5 h-1.5 bg-gold/60 rounded-full animate-sparkle" style={{ animationDelay: "0.5s" }} />
               <div className="absolute top-6 left-1/3 w-1 h-1 bg-gold/50 rounded-full animate-sparkle" style={{ animationDelay: "1s" }} />
 
-              <button onClick={handleClose} className="absolute top-4 right-4 w-11 h-11 rounded-full bg-white/10 flex items-center justify-center">
+              <button onClick={handleClose} aria-label="Close" className="absolute top-4 right-4 w-11 h-11 rounded-full bg-white/10 flex items-center justify-center">
                 <X className="w-5 h-5 text-white" />
               </button>
 

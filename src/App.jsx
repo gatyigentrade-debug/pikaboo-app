@@ -11,9 +11,6 @@ import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { ensureMyProfile } from '@/hooks/useMyProfile';
 import AppLayout from '@/components/layout/AppLayout';
-import Chat from '@/pages/Chat';
-import Likes from '@/pages/Likes';
-import Welcome from '@/pages/Welcome';
 
 const Login = lazy(() => import('@/pages/Login'));
 const Register = lazy(() => import('@/pages/Register'));
@@ -25,6 +22,9 @@ const Privacy = lazy(() => import('@/pages/Privacy'));
 const Settings = lazy(() => import('@/pages/Settings'));
 const Safety = lazy(() => import('@/pages/Safety'));
 const AdminDataQuality = lazy(() => import('@/pages/AdminDataQuality'));
+const Chat = lazy(() => import('@/pages/Chat'));
+const Likes = lazy(() => import('@/pages/Likes'));
+const Welcome = lazy(() => import('@/pages/Welcome'));
 
 const PageLoader = () => (
   <div className="fixed inset-0 flex items-center justify-center" style={{ backgroundColor: "#0A0A0C" }}>
@@ -108,7 +108,7 @@ const AuthenticatedApp = () => {
   return (
     <Routes>
       <Route path="/privacy" element={<Suspense fallback={<PageLoader />}><Privacy /></Suspense>} />
-      <Route path="/welcome" element={<Welcome />} />
+      <Route path="/welcome" element={<Suspense fallback={<PageLoader />}><Welcome /></Suspense>} />
       <Route path="/login" element={<Suspense fallback={<PageLoader />}><Login /></Suspense>} />
       <Route path="/register" element={<Suspense fallback={<PageLoader />}><Register /></Suspense>} />
       <Route path="/forgot-password" element={<Suspense fallback={<PageLoader />}><ForgotPassword /></Suspense>} />

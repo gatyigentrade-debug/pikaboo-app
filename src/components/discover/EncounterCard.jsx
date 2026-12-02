@@ -32,16 +32,18 @@ export default function EncounterCard({ profile, onLike, onPass }) {
           )}
         </div>
 
-        <div className="flex gap-2 mt-2 opacity-0 group-hover:opacity-100 transition-opacity">
+        <div className="flex gap-2 mt-2">
           <button
             onClick={onPass}
-            className="flex-1 bg-destructive/20 hover:bg-destructive/30 text-destructive rounded-xl py-1.5 flex items-center justify-center"
+            aria-label="Pass"
+            className="flex-1 bg-destructive/20 hover:bg-destructive/30 text-destructive rounded-xl py-2.5 flex items-center justify-center"
           >
             <X className="w-4 h-4" />
           </button>
           <button
             onClick={onLike}
-            className="flex-1 bg-primary/20 hover:bg-primary/30 text-primary rounded-xl py-1.5 flex items-center justify-center"
+            aria-label="Like"
+            className="flex-1 bg-primary/20 hover:bg-primary/30 text-primary rounded-xl py-2.5 flex items-center justify-center"
           >
             <Heart className="w-4 h-4" />
           </button>

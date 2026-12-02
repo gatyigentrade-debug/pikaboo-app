@@ -39,7 +39,8 @@ export default function ExploreCategorySheet({ category, onClose }) {
           <div className="absolute inset-0 bg-gradient-to-t from-[#171717] via-black/30 to-transparent" />
           <button
             onClick={onClose}
-            className="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/40 backdrop-blur-sm border border-gold/30 flex items-center justify-center text-white active:scale-95 transition-transform"
+            aria-label="Close"
+            className="absolute top-4 right-4 w-11 h-11 rounded-full bg-black/40 backdrop-blur-sm border border-gold/30 flex items-center justify-center text-white active:scale-95 transition-transform"
           >
             <X className="w-4 h-4" />
           </button>
@@ -94,7 +95,7 @@ export default function ExploreCategorySheet({ category, onClose }) {
                   <button
                     onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleLike(p.id); }}
                     aria-label={`Like ${p.name}`}
-                    className="absolute top-2 right-2 w-8 h-8 rounded-full bg-gold flex items-center justify-center active:scale-90 transition-transform z-10"
+                    className="absolute top-2 right-2 w-11 h-11 rounded-full bg-gold flex items-center justify-center active:scale-90 transition-transform z-10"
                   >
                     <Heart className={`w-3.5 h-3.5 text-[#171717] ${liked[p.id] ? "fill-[#171717]" : ""}`} />
                   </button>
