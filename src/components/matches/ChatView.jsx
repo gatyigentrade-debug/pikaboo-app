@@ -8,6 +8,7 @@ import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
 import { toast } from "sonner";
 import ProfilePhoto from "@/components/common/ProfilePhoto";
+import SignedImage from "@/components/common/SignedImage";
 import { firstName } from "@/utils/profile";
 import { useMyProfile } from "@/hooks/useMyProfile";
 
@@ -83,8 +84,18 @@ export default function ChatView({ match, onBack, openingMessage }) {
   useEffect(() => {
     let unsubscribe = () => {};
     const init = async () => {
-      // Determine the recipient's user ID (stored on the match by checkMutualMatch)
-      setRecipientId(match.matched_user_id || null);
+      // Determine the recipient's user ID — use matched_user_id if present,
+      // otherwise resolve server-side for old-format matches
+      let recipientUserId = match.matched_user_id || null;
+      if (!recipientUserId) {
+        try {
+          const res = await base44.functions.invoke("resolveMatchRecipient", { match_id: match.id });
+          recipientUserId = res.data?.recipient_id || null;
+        } catch (e) {
+          // Profile may be deleted — conversation stays read-only
+        }
+      }
+      setRecipientId(recipientUserId);
       // Load existing messages, mark received ones as read, and reset unread count
       try {
         const existing = await base44.entities.Message.filter({ match_id: match.id }, 'created_date');
@@ -92,9 +103,7 @@ export default function ChatView({ match, onBack, openingMessage }) {
           m.recipient_id === user?.id && !m.read ? { ...m, read: true } : m
         );
         setEntityMessages(marked);
-        if (match.matched_user_id) {
-          base44.functions.invoke("markMatchRead", { match_id: match.id }).catch(() => {});
-        }
+        base44.functions.invoke("markMatchRead", { match_id: match.id }).catch(() => {});
       } catch (e) {
         console.error("Failed to load messages:", e);
       }
@@ -254,13 +263,13 @@ export default function ChatView({ match, onBack, openingMessage }) {
     setEntityMessages((prev) => [...prev, optimisticMsg]);
 
     try {
-      const { file_url } = await base44.integrations.Core.UploadPublicFile({ file });
+      const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file });
       const created = await base44.entities.Message.create({
         match_id: match.id,
         sender_id: user.id,
         recipient_id: recipientId,
         text: "",
-        image_url: file_url,
+        image_url: file_uri,
         read: false,
       });
       setEntityMessages((prev) => prev.map((m) => (m.id === tempId ? created : m)));
@@ -406,7 +415,7 @@ export default function ChatView({ match, onBack, openingMessage }) {
                         <Loader2 className="w-4 h-4 animate-spin text-primary-foreground/70" />
                       </div>
                     ) : msg.image_url ? (
-                      <img src={msg.image_url} alt="Shared image" className="rounded-xl max-w-full max-h-60 object-cover mb-1" />
+                      <SignedImage src={msg.image_url} alt="Shared image" className="rounded-xl max-w-full max-h-60 object-cover mb-1" />
                     ) : (
                       <p className="text-sm font-body leading-relaxed">{msg.text}</p>
                     )}

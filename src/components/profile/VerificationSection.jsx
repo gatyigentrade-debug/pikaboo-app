@@ -55,19 +55,19 @@ export default function VerificationSection({ onVerified }) {
     handleClose();
     setSubmitting(true);
     try {
-      const { file_url } = await base44.integrations.Core.UploadPublicFile({ file: selectedFile });
+      const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file: selectedFile });
 
       if (previousProfile) {
         await base44.entities.DatingProfile.update(previousProfile.id, {
           verification_status: "pending",
-          verification_photo: file_url,
+          verification_photo: file_uri,
         });
       } else {
         const created = await ensureMyProfile();
         if (created?.id) {
           await base44.entities.DatingProfile.update(created.id, {
             verification_status: "pending",
-            verification_photo: file_url,
+            verification_photo: file_uri,
           });
         }
       }

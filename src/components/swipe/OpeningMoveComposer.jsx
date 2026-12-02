@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Sparkles, Send, X, RefreshCw, ShieldCheck, Lock, ChevronRight } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import SignedImage from "@/components/common/SignedImage";
 
 const TONE_EMOJI  = { flirty: "😍", humorous: "😂", sincere: "🤙" };
 const TONE_LABEL  = { flirty: "Flirty", humorous: "Playful", sincere: "Sincere" };
@@ -155,7 +156,7 @@ export default function OpeningMoveComposer({ matchedProfile, isVerified = true,
           <div className="flex items-center gap-2.5">
             <div className="relative">
               <div className="w-9 h-9 rounded-full overflow-hidden border-2 border-gold/50">
-                <img src={matchedProfile?.photos?.[0] || ""} alt={matchedProfile?.name} className="w-full h-full object-cover" />
+                <SignedImage src={matchedProfile?.photos?.[0]} alt={matchedProfile?.name} className="w-full h-full object-cover" />
               </div>
               <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-green-500 border-2 border-card" />
             </div>

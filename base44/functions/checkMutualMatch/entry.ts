@@ -27,15 +27,20 @@ export default async function(req) {
     if (!myProfile) return Response.json({ matched: false, reason: 'No profile' });
 
     // Check if a match already exists between these two profiles (idempotency)
+    // Check if a match already exists (idempotency). The third condition
+    // catches old-format matches where user_profile_id was an auth user ID
+    // rather than a DatingProfile ID — created_by_id is always the owner's
+    // auth user ID in both formats.
     const existingMatches = await base44.asServiceRole.entities.Match.filter({
       $or: [
         { user_profile_id: myProfile.id, matched_profile_id: liked_profile_id },
         { user_profile_id: liked_profile_id, matched_profile_id: myProfile.id },
+        { created_by_id: user.id, matched_profile_id: liked_profile_id },
       ],
       status: 'matched',
     });
     if (existingMatches && existingMatches.length > 0) {
-      const myMatch = existingMatches.find((m) => m.user_profile_id === myProfile.id) || existingMatches[0];
+      const myMatch = existingMatches.find((m) => m.created_by_id === user.id) || existingMatches[0];
       return Response.json({ matched: true, match: myMatch });
     }
 

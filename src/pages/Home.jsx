@@ -29,7 +29,7 @@ export default function Home() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { user } = useAuth();
   const { profile: myProfile } = useMyProfile();
-  const { isGold, activateGold } = useGold();
+  const { isGold } = useGold();
   const topCardRef = useRef(null);
 
   // URL-driven modals: opening pushes a history entry (so the hardware back
@@ -122,10 +122,9 @@ export default function Home() {
     }
   }, [handleSwipe, openModal]);
 
-  const handleUpgrade = async (plan) => {
-    await activateGold();
+  const handleUpgrade = () => {
     closeModal("gold");
-    toast.success("Welcome to PikaBoo Gold! ✨", { description: `${plan.label} plan activated.` });
+    navigate("/subscriptions");
   };
 
   if (isLoading) {

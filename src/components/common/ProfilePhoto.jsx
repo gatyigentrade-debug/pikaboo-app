@@ -1,13 +1,16 @@
 import { UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useSignedUrl } from "@/hooks/useSignedUrl";
 
 /**
  * Renders a real uploaded photo, or a neutral silhouette when there is none.
- * Never substitutes a stock or default picture that could pass as the user.
+ * Handles both public URLs (existing photos) and private file URIs (new
+ * uploads) by resolving the latter to signed URLs on demand.
  */
 export default function ProfilePhoto({ src, alt = "", className = "", iconClassName = "w-1/3 h-1/3" }) {
-  if (src) {
-    return <img src={src} alt={alt} className={className} />;
+  const resolvedUrl = useSignedUrl(src);
+  if (resolvedUrl) {
+    return <img src={resolvedUrl} alt={alt} className={className} />;
   }
   return (
     <div

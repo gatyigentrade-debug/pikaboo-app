@@ -27,13 +27,11 @@ export async function triggerPurchase(productId) {
       window.PikaBooNative.buyProduct(productId);
       return { success: true, productId };
     }
-    // Web fallback — simulate a successful native purchase so consumables
-    // grant immediately in the preview (the native bridge calls
-    // window.onPurchaseSuccess, which dispatches the same event).
-    window.dispatchEvent(
-      new CustomEvent("pikaboo:purchase-success", { detail: { productId } })
-    );
-    return { success: true, productId };
+    // Web fallback — purchases require the native Android app
+    toast.error("Google Play billing is not available", {
+      description: "Please use the PikaBoo app on Android to make purchases.",
+    });
+    return { success: false, error: "Native billing required" };
   } catch (error) {
     toast.error("Purchase failed", { description: error.message });
     return { success: false, error };

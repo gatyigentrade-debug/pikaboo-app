@@ -52,24 +52,20 @@ export default function Subscriptions() {
   useEffect(() => {
     const onSuccess = async (e) => {
       const productId = typeof e?.detail === "string" ? e.detail : e?.detail?.productId;
+      const purchaseToken = e?.detail?.purchaseToken || e?.detail?.token;
       const subscriptionIds = PLANS.map((p) => p.productId);
-      // Only handle subscription products — ignore consumable purchase events
       if (productId && !subscriptionIds.includes(productId)) return;
       setLoading(false);
-      // Grant Gold entitlement on the user record so useGold and gated features work
-      const planDurations = {
-        pikaboo_plus_weekly: 7 * 24 * 60 * 60 * 1000,
-        pikaboo_premium_monthly: 30 * 24 * 60 * 60 * 1000,
-        pikaboo_gold_monthly: 30 * 24 * 60 * 60 * 1000,
-      };
-      const duration = planDurations[productId] || 30 * 24 * 60 * 60 * 1000;
+      // Verify the purchase server-side before granting Gold
       try {
-        await base44.auth.updateMe({
-          is_gold: true,
-          gold_expires_at: new Date(Date.now() + duration).toISOString(),
-        });
+        const res = await base44.functions.invoke("validatePurchase", { productId, purchaseToken });
+        if (!res.data?.verified) {
+          setError(res.data?.error || "Purchase verification failed. Please contact support.");
+          return;
+        }
       } catch (err) {
-        // Entitlement save failed, but the purchase succeeded — still show success
+        setError("Could not verify your purchase. Please contact support with your receipt.");
+        return;
       }
       setShowSuccess(true);
       setTimeout(() => {

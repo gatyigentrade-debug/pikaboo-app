@@ -1,6 +1,11 @@
 import { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 
+/**
+ * Read-only Gold membership status. Gold is now granted server-side by the
+ * validatePurchase backend function after Google Play receipt verification —
+ * the client can no longer activate Gold directly.
+ */
 export function useGold() {
   const [isGold, setIsGold] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -15,20 +20,5 @@ export function useGold() {
     }).catch(() => setLoading(false));
   }, []);
 
-  const activateGold = async () => {
-    setIsGold(true);
-    try {
-      const expires = new Date();
-      expires.setMonth(expires.getMonth() + 1);
-      await base44.auth.updateMe({
-        is_gold: true,
-        gold_expires_at: expires.toISOString(),
-      });
-    } catch (err) {
-      setIsGold(false);
-      throw err;
-    }
-  };
-
-  return { isGold, loading, activateGold };
+  return { isGold, loading };
 }

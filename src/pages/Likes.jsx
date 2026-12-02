@@ -8,7 +8,7 @@ import PullToRefreshWrapper from "@/components/common/PullToRefreshWrapper";
 import ProfilePhoto from "@/components/common/ProfilePhoto";
 import { useMyProfile } from "@/hooks/useMyProfile";
 import { useGold } from "@/hooks/useGold";
-import { firstName, isVerifiedProfile, ageFromDob } from "@/utils/profile";
+import { firstName } from "@/utils/profile";
 
 function VerifiedMini() {
   return (
@@ -58,10 +58,8 @@ export default function Likes() {
   const { data: sentProfiles = [] } = useQuery({
     queryKey: ["sent-liked-profiles", sentIds.join(",")],
     queryFn: async () => {
-      const results = await Promise.all(
-        sentIds.map((id) => base44.entities.DatingProfile.get(id).catch(() => null))
-      );
-      return results.filter(Boolean);
+      const res = await base44.functions.invoke("getProfilesByIds", { profile_ids: sentIds });
+      return res.data?.profiles || [];
     },
     enabled: sentIds.length > 0,
   });
@@ -181,8 +179,8 @@ export default function Likes() {
                 <div className="absolute bottom-2 left-2 right-2">
                   <div className="flex items-center gap-1">
                     <p className="text-white font-heading font-bold text-sm truncate drop-shadow-lg">{firstName(p.name)}</p>
-                    {ageFromDob(p.date_of_birth) && <span className="text-white/70 text-xs">{ageFromDob(p.date_of_birth)}</span>}
-                    {isVerifiedProfile(p) && <VerifiedMini />}
+                    {p.age && <span className="text-white/70 text-xs">{p.age}</span>}
+                    {p.is_verified && <VerifiedMini />}
                   </div>
                   {p.city && <p className="text-white/70 text-xs font-body truncate">{p.city}</p>}
                 </div>

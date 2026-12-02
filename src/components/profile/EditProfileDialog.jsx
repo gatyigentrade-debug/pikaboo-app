@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogC
 import { base44 } from "@/api/base44Client";
 import { toast } from "sonner";
 import PikaButton from "@/components/pika/PikaButton";
+import SignedImage from "@/components/common/SignedImage";
 import { ageFromDob, MIN_AGE } from "@/utils/profile";
 
 const inputCls =
@@ -59,8 +60,8 @@ export default function EditProfileDialog({ isOpen, profile, onClose, onSaved })
           toast.error("Only image files are supported", { description: file.name });
           continue;
         }
-        const { file_url } = await base44.integrations.Core.UploadPublicFile({ file });
-        uploaded.push(file_url);
+        const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file });
+        uploaded.push(file_uri);
       }
       if (uploaded.length) {
         setPhotos((prev) => [...prev, ...uploaded]);
@@ -137,7 +138,7 @@ export default function EditProfileDialog({ isOpen, profile, onClose, onSaved })
             <div className="grid grid-cols-3 gap-2">
               {photos.map((photo, i) => (
                 <div key={i} className="relative aspect-square rounded-xl overflow-hidden group">
-                  <img src={photo} alt={`Photo ${i + 1}`} className="w-full h-full object-cover" />
+                  <SignedImage src={photo} alt={`Photo ${i + 1}`} className="w-full h-full object-cover" />
                   <button
                     onClick={() => removePhoto(i)}
                     aria-label="Remove photo"
@@ -175,7 +176,7 @@ export default function EditProfileDialog({ isOpen, profile, onClose, onSaved })
                 </label>
               )}
             </div>
-            <p className="text-[10px] text-muted-foreground/70 font-body mt-1.5">Photos are stored publicly so they load fast for everyone.</p>
+            <p className="text-[10px] text-muted-foreground/70 font-body mt-1.5">Your photos are stored privately and only visible to other members.</p>
           </div>
 
           <div>

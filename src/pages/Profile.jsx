@@ -14,6 +14,7 @@ import VerificationSection from "@/components/profile/VerificationSection";
 import EditProfileDialog from "@/components/profile/EditProfileDialog";
 import InterestsEditorDialog from "@/components/profile/InterestsEditorDialog";
 import ProfilePhoto from "@/components/common/ProfilePhoto";
+import SignedImage from "@/components/common/SignedImage";
 import PikaCard from "@/components/pika/PikaCard";
 import PikaButton from "@/components/pika/PikaButton";
 import PikaBadge from "@/components/pika/PikaBadge";
@@ -105,7 +106,7 @@ export default function Profile() {
         base44.entities.Match.deleteMany({ created_by_id: myId }),
         base44.entities.ProfileView.deleteMany({ created_by_id: myId }),
         base44.entities.BraaiMeetup.deleteMany({ created_by_id: myId }),
-        base44.entities.Message.deleteMany({ $or: [{ sender_id: myId }, { recipient_id: myId }] }),
+        base44.entities.Message.deleteMany({ sender_id: myId }),
       ]);
       toast.success("Account deleted", { description: "Your PikaBoo profile and data have been removed." });
       closeSheet("delete_confirm");
@@ -177,12 +178,12 @@ export default function Profile() {
           {photos.length > 0 ? (
             <>
               <div className="rounded-2xl overflow-hidden aspect-[4/3] mb-2">
-                <img src={photos[0]} alt={profile?.name || "Your photo"} className="w-full h-full object-cover" />
+                <SignedImage src={photos[0]} alt={profile?.name || "Your photo"} className="w-full h-full object-cover" />
               </div>
               <div className="grid grid-cols-4 gap-2">
                 {photos.slice(1).map((photo, i) => (
                   <div key={i + 1} className="aspect-square rounded-xl overflow-hidden">
-                    <img src={photo} alt="" className="w-full h-full object-cover" />
+                    <SignedImage src={photo} alt="" className="w-full h-full object-cover" />
                   </div>
                 ))}
                 {Array.from({ length: Math.max(0, 5 - (photos.length - 1)) }).map((_, i) => (
