@@ -22,8 +22,6 @@ const Privacy = lazy(() => import('@/pages/Privacy'));
 const Settings = lazy(() => import('@/pages/Settings'));
 const Safety = lazy(() => import('@/pages/Safety'));
 const AdminDataQuality = lazy(() => import('@/pages/AdminDataQuality'));
-const Chat = lazy(() => import('@/pages/Chat'));
-const Likes = lazy(() => import('@/pages/Likes'));
 const Welcome = lazy(() => import('@/pages/Welcome'));
 
 const PageLoader = () => (
