@@ -25,8 +25,12 @@ export default async function(req) {
     // Get the liker's first name for a personal touch
     let likerName = 'Someone';
     try {
-      const likerProfiles = await base44.asServiceRole.entities.DatingProfile.filter({ created_by_id: match.user_profile_id });
-      if (likerProfiles && likerProfiles.length > 0) likerName = likerProfiles[0].name || likerName;
+      try {
+        const likerProfile = await base44.asServiceRole.entities.DatingProfile.get(match.user_profile_id);
+        likerName = likerProfile?.name || likerName;
+      } catch (e) {
+        // profile lookup failed
+      }
     } catch (e) {
       // name lookup failed — use fallback
     }

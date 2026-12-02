@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { Crown, Check, Loader2, Zap, Eye, Heart, RotateCcw, Star, Sparkles } from "lucide-react";
 import VipSuccessModal from "@/components/payment/VipSuccessModal";
 import ScreenHeader from "@/components/pika/ScreenHeader";
+import { base44 } from "@/api/base44Client";
 
 const PLANS = [
   { id: "plus_weekly", label: "PikaBoo Plus", price: "R39", per: "/ week", productId: "pikaboo_plus_weekly", popular: false },
@@ -49,12 +50,27 @@ export default function Subscriptions() {
 
   // React to native IAP callbacks dispatched from main.jsx
   useEffect(() => {
-    const onSuccess = (e) => {
+    const onSuccess = async (e) => {
       const productId = typeof e?.detail === "string" ? e.detail : e?.detail?.productId;
       const subscriptionIds = PLANS.map((p) => p.productId);
       // Only handle subscription products — ignore consumable purchase events
       if (productId && !subscriptionIds.includes(productId)) return;
       setLoading(false);
+      // Grant Gold entitlement on the user record so useGold and gated features work
+      const planDurations = {
+        pikaboo_plus_weekly: 7 * 24 * 60 * 60 * 1000,
+        pikaboo_premium_monthly: 30 * 24 * 60 * 60 * 1000,
+        pikaboo_gold_monthly: 30 * 24 * 60 * 60 * 1000,
+      };
+      const duration = planDurations[productId] || 30 * 24 * 60 * 60 * 1000;
+      try {
+        await base44.auth.updateMe({
+          is_gold: true,
+          gold_expires_at: new Date(Date.now() + duration).toISOString(),
+        });
+      } catch (err) {
+        // Entitlement save failed, but the purchase succeeded — still show success
+      }
       setShowSuccess(true);
       setTimeout(() => {
         setShowSuccess(false);

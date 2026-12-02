@@ -67,34 +67,51 @@ export default function Home() {
       return;
     }
 
-    if (action === "like" || action === "super_like") {
-      if (Math.random() < 0.3) {
-        // Persist the match so the notification system can alert the user
-        base44.entities.Match.create({
-          user_profile_id: user?.id || "me",
-          matched_profile_id: currentProfile.id,
-          matched_name: currentProfile.name,
-          matched_photo: currentProfile.photos?.[0] || "",
-          status: "matched",
-        }).then((m) => setCreatedMatch(m)).catch(() => {});
-        // Ask for notification permission on this user-initiated gesture
-        if (typeof Notification !== "undefined" && Notification.permission === "default") {
-          Notification.requestPermission();
-        }
-        setMatchedProfile(currentProfile);
-        // Delay the match celebration so the card visibly advances to the next profile first
-        setTimeout(() => openModal("match"), 450);
-      }
-    }
-
     if (action === "rewind") {
       if (currentIdx > 0) setCurrentIdx((i) => i - 1);
       return;
     }
 
+    const isLike = action === "like" || action === "super_like";
+
+    // Record the swipe action for analytics and dedup
+    base44.entities.SwipeAction.create({
+      swiper_id: user?.id || "",
+      swiped_id: currentProfile.id,
+      action,
+    }).catch(() => {});
+
+    if (isLike && myProfile?.id) {
+      // Persist the like so the other user can see it and mutual matching works
+      base44.entities.SwipeLike.create({
+        liker_profile_id: myProfile.id,
+        liked_profile_id: currentProfile.id,
+        liker_name: myProfile.name || "",
+        liker_photo: myProfile.photos?.[0] || "",
+        is_super_like: action === "super_like",
+      }).catch(() => {});
+
+      // Check for mutual match via backend function (creates both Match records
+      // so both users see the match in their Matches/Chat lists)
+      base44.functions
+        .invoke("checkMutualMatch", { liked_profile_id: currentProfile.id })
+        .then((res) => {
+          const data = res?.data || res;
+          if (data?.matched && data?.match) {
+            setCreatedMatch(data.match);
+            setMatchedProfile(currentProfile);
+            if (typeof Notification !== "undefined" && Notification.permission === "default") {
+              Notification.requestPermission();
+            }
+            setTimeout(() => openModal("match"), 450);
+          }
+        })
+        .catch(() => {});
+    }
+
     setSwipeCount((c) => c + 1);
     setCurrentIdx((i) => Math.min(i + 1, profiles.length));
-  }, [currentProfile, currentIdx, profiles.length, outOfSwipes, user, openModal]);
+  }, [currentProfile, currentIdx, profiles.length, outOfSwipes, user, myProfile, openModal]);
 
   const handleAction = useCallback((actionId) => {
     if (actionId === "boost") { openModal("gold"); return; }
@@ -191,7 +208,7 @@ export default function Home() {
             <div className="bg-card/80 border border-gold/25 rounded-2xl p-4">
               <WhoLikedYou
                 isGold={isGold}
-                myProfileId={null}
+                myProfileId={myProfile?.id || null}
                 onUpgrade={() => { setShowWhoLiked(false); openModal("gold"); }}
               />
             </div>

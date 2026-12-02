@@ -22,6 +22,16 @@ export default async function(req) {
       // name lookup failed
     }
 
+    // Increment the recipient's match unread_count so the chat list badge updates
+    try {
+      await base44.asServiceRole.entities.Match.updateMany(
+        { created_by_id: message.recipient_id, matched_user_id: message.sender_id, status: 'matched' },
+        { $inc: { unread_count: 1 } }
+      );
+    } catch (e) {
+      // non-critical — push still sends
+    }
+
     // Send the native push notification to the recipient
     await base44.asServiceRole.integrations.Core.SendPushNotification({
       user_id: message.recipient_id,

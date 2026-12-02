@@ -83,21 +83,18 @@ export default function ChatView({ match, onBack, openingMessage }) {
   useEffect(() => {
     let unsubscribe = () => {};
     const init = async () => {
-      // Determine the recipient's user ID
-      try {
-        if (match.user_profile_id && user?.id === match.user_profile_id) {
-          const profile = await base44.entities.DatingProfile.get(match.matched_profile_id);
-          setRecipientId(profile?.created_by_id || null);
-        } else {
-          setRecipientId(match.user_profile_id || null);
-        }
-      } catch (e) {
-        setRecipientId(match.user_profile_id || null);
-      }
-      // Load existing messages for this match
+      // Determine the recipient's user ID (stored on the match by checkMutualMatch)
+      setRecipientId(match.matched_user_id || null);
+      // Load existing messages, mark received ones as read, and reset unread count
       try {
         const existing = await base44.entities.Message.filter({ match_id: match.id }, 'created_date');
-        setEntityMessages(existing);
+        const marked = existing.map((m) =>
+          m.recipient_id === user?.id && !m.read ? { ...m, read: true } : m
+        );
+        setEntityMessages(marked);
+        if (match.matched_user_id) {
+          base44.functions.invoke("markMatchRead", { match_id: match.id }).catch(() => {});
+        }
       } catch (e) {
         console.error("Failed to load messages:", e);
       }

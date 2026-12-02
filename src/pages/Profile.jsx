@@ -105,6 +105,7 @@ export default function Profile() {
         base44.entities.Match.deleteMany({ created_by_id: myId }),
         base44.entities.ProfileView.deleteMany({ created_by_id: myId }),
         base44.entities.BraaiMeetup.deleteMany({ created_by_id: myId }),
+        base44.entities.Message.deleteMany({ $or: [{ sender_id: myId }, { recipient_id: myId }] }),
       ]);
       toast.success("Account deleted", { description: "Your PikaBoo profile and data have been removed." });
       closeSheet("delete_confirm");

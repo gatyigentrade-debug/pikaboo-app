@@ -10,6 +10,10 @@
       "type": "string",
       "description": "Matched user's profile ID"
     },
+    "matched_user_id": {
+      "type": "string",
+      "description": "Auth user ID of the matched person (set by checkMutualMatch so the chat can resolve the recipient without reading their profile)"
+    },
     "matched_name": {
       "type": "string"
     },
